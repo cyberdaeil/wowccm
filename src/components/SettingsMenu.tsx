@@ -9,6 +9,10 @@ interface Props {
   sleepChosen: number | null;
   onSleep: (minutes: number | null) => void;
   onClose: () => void;
+  /** 지금 설치된 와플 버전 */
+  version: string | null;
+  /** 새 버전이 있으면 true, 없으면 false, 확인 실패면 null */
+  onCheckUpdate: () => Promise<boolean | null>;
 }
 
 const THEMES: { key: ThemePref; label: string }[] = [
@@ -18,10 +22,18 @@ const THEMES: { key: ThemePref; label: string }[] = [
 ];
 
 /** 헤더 ⚙ 버튼으로 여는 설정: 화면 밝기, 취침 예약, 자동 실행 */
-export function SettingsMenu({ theme, onTheme, sleepLeft, sleepChosen, onSleep, onClose }: Props) {
+export function SettingsMenu({ theme, onTheme, sleepLeft, sleepChosen, onSleep, onClose, version, onCheckUpdate }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [auto, setAuto] = useState<boolean | null>(null);
   const [autoBusy, setAutoBusy] = useState(false);
+  const [checked, setChecked] = useState<"checking" | "latest" | "found" | "failed" | null>(null);
+
+  const checkUpdate = async () => {
+    if (checked === "checking") return;
+    setChecked("checking");
+    const r = await onCheckUpdate();
+    setChecked(r === null ? "failed" : r ? "found" : "latest");
+  };
 
   useEffect(() => {
     void autostartEnabled().then(setAuto);
@@ -103,6 +115,20 @@ export function SettingsMenu({ theme, onTheme, sleepLeft, sleepChosen, onSleep, 
           </button>
         </section>
       )}
+
+      {version && (
+        <section className="settings__row">
+          <span className="settings__label">
+            버전 <span className="settings__ver">{version}</span>
+          </span>
+          <button className="settings__btn" disabled={checked === "checking"} onClick={() => void checkUpdate()}>
+            {checked === "checking" ? "확인 중…" : "업데이트 확인"}
+          </button>
+        </section>
+      )}
+      {checked === "latest" && <p className="settings__hint">최신 버전입니다.</p>}
+      {checked === "found" && <p className="settings__hint settings__hint--on">새 버전이 있습니다. 아래 안내에서 업데이트하세요.</p>}
+      {checked === "failed" && <p className="settings__hint">확인하지 못했습니다. 인터넷 연결을 살펴 주세요.</p>}
     </div>
   );
 }

@@ -136,6 +136,10 @@ input { font: inherit; color: inherit; }
 .settings__label { font-size: 12px; font-weight: 700; color: var(--text); }
 .settings__hint { margin: 2px 0 4px; font-size: 11px; color: var(--muted); }
 .settings__hint--on { color: var(--accent); }
+.settings__ver { margin-left: 4px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.settings__btn { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--hover); }
+.settings__btn:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
+.settings__btn:disabled { opacity: 0.6; cursor: default; }
 .seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--hover); }
 .seg__btn { height: 26px; padding: 0 9px; border-radius: 6px; font-size: 11px; font-weight: 700; color: var(--text-3); }
 .seg__btn:hover { color: var(--text); }

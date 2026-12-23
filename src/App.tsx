@@ -244,6 +244,8 @@ export default function App() {
           sleepChosen={sleep.chosen}
           onSleep={(m) => (m === null ? sleep.cancel() : sleep.start(m))}
           onClose={closeSettings}
+          version={updater.version}
+          onCheckUpdate={updater.checkNow}
         />
       )}
       {closeNotice && (
