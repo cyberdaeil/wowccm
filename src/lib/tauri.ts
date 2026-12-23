@@ -128,3 +128,13 @@ export function onMediaControl(cb: (action: "play" | "pause" | "toggle" | "stop"
   if (!isTauri) return Promise.resolve(() => {});
   return listen<"play" | "pause" | "toggle" | "stop">("media-control", (e) => cb(e.payload));
 }
+
+/** Windows: 앱 안에서 방송을 받아 넘겨 주는 주소 (http://127.0.0.1:포트/live). 없으면 null */
+export async function liveProxyUrl(): Promise<string | null> {
+  if (!isTauri || isMac) return null;
+  try {
+    return await invoke<string | null>("live_proxy_url");
+  } catch {
+    return null;
+  }
+}
