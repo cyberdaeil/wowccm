@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>와플 방송 연결 시험</title>
+<style>
+  body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#222;line-height:1.6}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:#666;font-size:14px;margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{border:1px solid #ddd;border-radius:12px;padding:16px}
+  .card h2{font-size:17px;margin:0 0 6px}
+  .card p{font-size:13px;color:#666;margin:0 0 12px;min-height:40px}
+  button{font:inherit;font-size:15px;padding:8px 16px;border-radius:8px;border:0;background:#f07a1a;color:#fff;cursor:pointer}
+  button.stop{background:#888}
+  .big{font-size:30px;font-weight:bold;margin:10px 0 2px}
+  .state{font-size:14px}
+  .count{font-size:13px;color:#a33}
+  pre{background:#f6f6f6;border-radius:8px;padding:10px;font-size:12px;height:180px;overflow:auto;white-space:pre-wrap;margin:10px 0 0}
+  .how{background:#fff7ef;border:1px solid #f3d3b4;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:18px}
+  @media (max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>와플 방송 연결 시험</h1>
+<p class="sub">지금 버전(예전 방식)과 고친 버전(새 방식)이 방송에 붙는 시간을 비교합니다.<br>
+<b>Windows에서는 꼭 Microsoft Edge로 여세요.</b> 와플과 같은 엔진입니다.</p>
+
+<div class="grid">
+  <div class="card" id="old">
+    <h2>① 예전 방식 (v2.1.0)</h2>
+    <p>"데이터가 멈췄다(stalled)" 신호가 오면 바로 끊고 다시 접속합니다.</p>
+    <button>시작</button>
+    <div class="big">–</div>
+    <div class="state">대기</div>
+    <div class="count"></div>
+    <pre></pre>
+  </div>
+  <div class="card" id="new">
+    <h2>② 새 방식 (v2.1.1)</h2>
+    <p>그 신호는 무시하고, 소리가 20초 동안 전혀 안 나아갈 때만 다시 접속합니다.</p>
+    <button>시작</button>
+    <div class="big">–</div>
+    <div class="state">대기</div>
+    <div class="count"></div>
+    <pre></pre>
+  </div>
+</div>
+
+<div class="how">
+  <b>시험 방법</b><br>
+  1. ①의 <b>시작</b>을 누르고, 소리가 날 때까지 걸린 시간을 봅니다. 그리고 <b>정지</b>.<br>
+  2. ②의 <b>시작</b>을 누르고 똑같이 봅니다.<br>
+  3. 순서를 바꿔 두세 번 해 보세요. ①에서 "다시 접속" 횟수가 늘고 시간이 길면 원인이 맞습니다.<br>
+  한 번에 하나만 켜집니다. 결과 화면을 캡처해서 보내 주시면 같이 보겠습니다.
+</div>
+
+<script>
+const STREAM = "https://live.wowccm.net/live.mp3";
+const STUCK_MS = 20000;
+const players = {};
+
+function makePlayer(id, oldMode) {
+  const root = document.getElementById(id);
+  const btn = root.querySelector("button");
+  const big = root.querySelector(".big");
+  const state = root.querySelector(".state");
+  const count = root.querySelector(".count");
+  const logEl = root.querySelector("pre");
+  let a = null, want = false, timer, watchdog, clock, delay = 1000, t0 = 0, last = 0, recon = 0, firstSound = null;
+
+  const sec = () => ((performance.now() - t0) / 1000).toFixed(1);
+  const log = (m) => { logEl.textContent += `${sec()}초  ${m}\n`; logEl.scrollTop = 1e9; };
+  const show = () => { count.textContent = recon ? `다시 접속 ${recon}번` : ""; };
+
+  function connect() {
+    timer = undefined;
+    last = Date.now();
+    log("접속 시도");
+    a.src = `${STREAM}?_test=${Date.now()}`;
+    a.play().catch((e) => log("play 실패: " + e.name));
+  }
+  function reconnect(why) {
+    if (!want || timer !== undefined) return;
+    recon++; show();
+    state.textContent = "다시 접속 대기…";
+    log(`${why} → ${delay / 1000}초 뒤 다시 접속`);
+    timer = setTimeout(connect, delay);
+    delay = Math.min(delay * 2, 30000);
+  }
+  function start() {
+    Object.values(players).forEach((p) => p !== api && p.stop());
+    a = new Audio(); a.preload = "none";
+    want = true; delay = 1000; recon = 0; firstSound = null; t0 = performance.now();
+    logEl.textContent = ""; big.textContent = "0.0초"; state.textContent = "연결 중…"; show();
+    a.addEventListener("playing", () => {
+      clearTimeout(timer); timer = undefined; delay = 1000; last = Date.now();
+      if (firstSound === null) { firstSound = sec(); big.textContent = firstSound + "초"; }
+      state.textContent = "🔊 소리 나는 중"; log("소리 시작 (playing)");
+    });
+    a.addEventListener("timeupdate", () => { last = Date.now(); });
+    a.addEventListener("waiting", () => { state.textContent = "버퍼링…"; log("버퍼링 (waiting)"); });
+    a.addEventListener("error", () => { if (a.getAttribute("src")) { log("오류 (error)"); reconnect("오류"); } });
+    a.addEventListener("ended", () => reconnect("끝남"));
+    a.addEventListener("stalled", () => {
+      log("데이터 멈춤 신호 (stalled)");
+      if (oldMode) reconnect("stalled");
+    });
+    if (!oldMode) watchdog = setInterval(() => {
+      if (want && timer === undefined && Date.now() - last >= STUCK_MS) reconnect("20초간 진행 없음");
+    }, 5000);
+    clock = setInterval(() => { if (firstSound === null) big.textContent = sec() + "초"; }, 100);
+    btn.textContent = "정지"; btn.classList.add("stop");
+    connect();
+  }
+  function stop() {
+    if (!want) return;
+    want = false; clearTimeout(timer); timer = undefined; clearInterval(watchdog); clearInterval(clock);
+    if (a) { a.pause(); a.removeAttribute("src"); a.load(); }
+    if (firstSound === null) big.textContent = "소리 안 남";
+    state.textContent = "정지"; log("정지");
+    btn.textContent = "시작"; btn.classList.remove("stop");
+  }
+  btn.addEventListener("click", () => (want ? stop() : start()));
+  const api = { stop };
+  return api;
+}
+players.old = makePlayer("old", true);
+players.new = makePlayer("new", false);
+</script>
+</body>
+</html>
