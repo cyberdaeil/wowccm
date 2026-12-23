@@ -75,7 +75,7 @@ export async function getSong(): Promise<string | null> {
     const d = JSON.parse(await wowGet(API.song));
     return d.status === 1 && d.song ? clean(d.song) : null;
   } catch {
-    return fetchIcyTitle(STATION.streamUrl);
+    return fetchIcyTitle(STATION.metaUrl);
   }
 }
 

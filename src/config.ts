@@ -1,7 +1,10 @@
 // 방송국 설정. 서버 주소가 바뀌면 여기만 고치면 된다.
 export const STATION = {
   name: "WOWCCM",
-  streamUrl: "https://live.wowccm.net/live.mp3",
+  /** 방송 주소. 홈페이지 웹 플레이어와 같은 주소 (접속하면 바로 소리가 나도록 앞부분을 한꺼번에 보내 준다) */
+  streamUrl: "https://wowccm.net/renew/player/audio.php",
+  /** 곡 정보(ICY 메타데이터)를 읽는 원래 방송 주소 */
+  metaUrl: "https://live.wowccm.net/live.mp3",
   /** 플레이어를 켜면 바로 방송을 재생한다 */
   autoplay: true,
   site: "https://wowccm.net",
