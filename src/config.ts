@@ -24,6 +24,8 @@ export const API = {
   miniPage: "", // MINI_PAGES 자체. 다시듣기·편성표가 이 페이지 안에 들어 있다
   playerNotices: "/wowcast/player_lists.php?type=notices", // 공지 (개수는 서버 파일의 WOWCCM_NOTICE_COUNT가 정한다)
   notices: "/bbs/rss.php?bo_table=news", // 공지사항 게시판 RSS (위 파일이 없을 때 대신 사용)
+  playerStories: "/wowcast/player_lists.php?type=stories", // 와우스토리 (개수는 서버 파일의 WOWCCM_STORY_COUNT가 정한다)
+  stories: "/bbs/rss.php?bo_table=re", // 와우스토리 게시판 RSS (위 파일이 없을 때 대신 사용)
   playerEvents: "/wowcast/player_lists.php?type=events", // 이벤트 기간 안에 있는 이벤트 (server/player_lists.php)
   playerRecasts: "/wowcast/player_lists.php?type=recasts&limit=8", // 다시듣기 8회 (server/player_lists.php)
   events: "/bbs/rss.php?bo_table=event", // 이벤트 게시판 RSS (위 파일이 없을 때 대신 사용. 게시판 RSS가 꺼져 있으면 비어 있다)
@@ -42,6 +44,8 @@ export const LINKS = {
 // 갱신 주기 (ms)
 /** 서버 파일을 못 읽어 공지사항 RSS를 직접 쓸 때 보여 줄 공지 개수 */
 export const NOTICE_FALLBACK_COUNT = 2;
+/** 와우스토리도 서버 파일이 없을 때는 최근 글 2개 */
+export const STORY_FALLBACK_COUNT = 2;
 
 export const REFRESH = {
   song: 10_000,

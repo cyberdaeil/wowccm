@@ -176,6 +176,13 @@ describe("이벤트", () => {
       "공지3",
     ]);
     expect(interleave([n("공지1")], []).map((x) => x.kind)).toEqual(["notice"]);
+    // 공지·와우스토리를 섞은 목록은 종류 표시를 그대로 지킨다
+    const news = interleave([n("공지1")], [{ ...n("스토리1"), kind: "story" }]);
+    expect(interleave(news, [e("이벤트1")]).map((x) => `${x.kind}:${x.title}`)).toEqual([
+      "notice:공지1",
+      "event:이벤트1",
+      "story:스토리1",
+    ]);
   });
 });
 

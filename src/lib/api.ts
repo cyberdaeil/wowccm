@@ -1,4 +1,4 @@
-import { API, MINI_PAGES, NOTICE_FALLBACK_COUNT, STATION } from "../config";
+import { API, MINI_PAGES, NOTICE_FALLBACK_COUNT, STORY_FALLBACK_COUNT, STATION } from "../config";
 import { fetchIcyTitle, wowGet, wowPostRequest, youtubeLive, type YoutubeLive } from "./tauri";
 
 export interface ProgramInfo {
@@ -26,7 +26,7 @@ export interface Notice {
   date: string; // MM-DD
   /** 올린 시각 (RSS의 dc:date) */
   at?: string;
-  kind?: "notice" | "event";
+  kind?: "notice" | "story" | "event";
 }
 
 export interface ScheduleItem {
@@ -280,11 +280,11 @@ export function parseActiveEvents(xml: string, now = new Date(), limit = 3): Not
     .map((e) => ({ ...e, kind: "event" as const }));
 }
 
-/** 공지와 이벤트를 번갈아 늘어놓는다: 공지, 이벤트, 공지, 이벤트… (한쪽이 모자라면 남은 쪽만) */
+/** 두 목록을 번갈아 늘어놓는다: 가, 나, 가, 나… (한쪽이 모자라면 남은 쪽만). 종류 표시가 없으면 공지로 본다 */
 export function interleave(notices: Notice[], events: Notice[]): Notice[] {
   const out: Notice[] = [];
   for (let i = 0; i < Math.max(notices.length, events.length); i++) {
-    if (notices[i]) out.push({ ...notices[i], kind: "notice" });
+    if (notices[i]) out.push({ ...notices[i], kind: notices[i].kind ?? "notice" });
     if (events[i]) out.push(events[i]);
   }
   return out;
@@ -340,10 +340,33 @@ async function getEvents(): Promise<Notice[]> {
   }
 }
 
-/** 맨 아래 한 줄에 돌아가며 보여 줄 공지·이벤트. 이벤트 게시판을 못 읽어도 공지는 나온다 */
+/** 와우스토리: 앱 전용 목록 → (없으면) 와우스토리 게시판 RSS. 못 읽으면 빈 목록 */
+async function getStoryList(): Promise<Notice[]> {
+  try {
+    return parsePlayerNotices(await wowGet(API.playerStories));
+  } catch {
+    return wowGet(API.stories)
+      .then((x) => parseNotices(x, STORY_FALLBACK_COUNT))
+      .catch(() => [] as Notice[]);
+  }
+}
+
+/**
+ * 맨 아래 한 줄에 돌아가며 보여 줄 공지·와우스토리·이벤트.
+ * 공지와 와우스토리를 번갈아 놓고, 그 사이사이에 진행 중인 이벤트를 끼운다.
+ * 어느 하나를 못 읽어도 나머지는 나온다.
+ */
 export async function getNotices(): Promise<Notice[]> {
-  const [notices, events] = await Promise.all([getNoticeList(), getEvents()]);
-  return interleave(notices, events);
+  const [notices, stories, events] = await Promise.all([
+    getNoticeList().catch(() => [] as Notice[]),
+    getStoryList(),
+    getEvents(),
+  ]);
+  const news = interleave(
+    notices.map((n) => ({ ...n, kind: "notice" as const })),
+    stories.map((s) => ({ ...s, kind: "story" as const })),
+  );
+  return interleave(news, events);
 }
 
 /**

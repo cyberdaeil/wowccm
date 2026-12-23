@@ -1,12 +1,13 @@
 <?php
 /**
- * WOWCCM 와플 전용: 진행 중인 이벤트 / 다시듣기 목록
+ * WOWCCM 와플 전용: 진행 중인 이벤트 / 다시듣기 / 공지 / 와우스토리 목록
  *
  * 올릴 위치: https://wowccm.net/wowcast/player_lists.php
  * 사용 예:
  *   player_lists.php?type=events          진행 중인 이벤트 (이벤트 기간 안에 있는 글)
  *   player_lists.php?type=recasts&limit=8 다시듣기 최근 회차
  *   player_lists.php?type=notices         공지사항 최근 글 (개수는 아래 WOWCCM_NOTICE_COUNT)
+ *   player_lists.php?type=stories         와우스토리 최근 글 (개수는 아래 WOWCCM_STORY_COUNT)
  *   뒤에 &diag=1 을 붙이면 판단 근거를 함께 보여 준다 (점검용)
  *
  * - 이벤트 글은 비밀글이어도 제목은 게시판 목록에 보이므로 제목·주소만 내보낸다. 본문은 내보내지 않는다.
@@ -16,10 +17,13 @@
  * - 제목이 [종료], [마감], [당첨자발표], [결과]로 시작하면 기간과 상관없이 끝난 이벤트로 본다.
  */
 
-// ▼ 플레이어 맨 아래 줄에 보여 줄 공지 개수. 이 숫자만 바꾸면 와플을 업데이트하지 않아도 바로 바뀐다
-const WOWCCM_NOTICE_COUNT = 2;
+// ▼ 플레이어 맨 아래 줄에 돌아가며 보여 줄 개수. 이 숫자만 바꾸면 와플을 업데이트하지 않아도 바로 바뀐다
+//   (이벤트는 진행 중인 것만 나오고, 공지와 와우스토리는 최근 글이 이 개수만큼 나온다)
+const WOWCCM_NOTICE_COUNT = 2; // 공지사항
+const WOWCCM_STORY_COUNT = 2;  // 와우스토리
 
 const WOWCCM_NOTICE_BOARD = 'news';
+const WOWCCM_STORY_BOARD = 're';
 const WOWCCM_EVENT_BOARD = 'event';
 const WOWCCM_RECAST_BOARD = 'recast';
 const WOWCCM_EVENT_FALLBACK_DAYS = 60;
@@ -231,7 +235,7 @@ header('Cache-Control: no-store');
 
 $type = $_GET['type'] ?? '';
 $diag = isset($_GET['diag']);
-if (!in_array($type, ['events', 'recasts', 'notices'], true)) {
+if (!in_array($type, ['events', 'recasts', 'notices', 'stories'], true)) {
     echo json_encode(['ok' => false, 'error' => 'type_required']);
     exit;
 }
@@ -258,14 +262,17 @@ $read = static function (string $sql) {
     return $rows;
 };
 
-if ($type === 'notices') {
+if ($type === 'notices' || $type === 'stories') {
+    $board = $type === 'notices' ? WOWCCM_NOTICE_BOARD : WOWCCM_STORY_BOARD;
+    $count = max(0, $type === 'notices' ? WOWCCM_NOTICE_COUNT : WOWCCM_STORY_COUNT);
+    if ($count === 0) $out(['items' => []]);
     $rows = $read("select wr_id, wr_subject, wr_datetime, wr_option
-                     from `{$prefix}" . WOWCCM_NOTICE_BOARD . "`
+                     from `{$prefix}{$board}`
                     where wr_is_comment = 0
                     order by wr_id desc
-                    limit " . (WOWCCM_NOTICE_COUNT + 10));
-    $boardUrl = 'https://wowccm.net/bbs/board.php?bo_table=' . WOWCCM_NOTICE_BOARD;
-    $out(['items' => wowccm_notices($rows, $boardUrl, max(1, WOWCCM_NOTICE_COUNT))]);
+                    limit " . ($count + 10));
+    $boardUrl = 'https://wowccm.net/bbs/board.php?bo_table=' . $board;
+    $out(['items' => wowccm_notices($rows, $boardUrl, $count)]);
 }
 
 if ($type === 'events') {
