@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { nativeLive, nativePlay, nativeStop, nativeVolume, onNativeLive } from "./tauri";
 
 export type LiveStatus = "stopped" | "connecting" | "playing" | "reconnecting";
 
@@ -18,6 +19,7 @@ function loadVolume(): number {
  * - 생방송은 일시정지가 아니라 접속을 끊는다. 다시 누르면 지금 방송부터 나온다.
  * - 생방송이 끊기면(오류·끝남) 1, 2, 4 … 최대 30초 간격으로 다시 접속한다.
  * - 둘 중 하나를 틀면 다른 하나는 멈춘다.
+ * - Windows는 생방송을 앱이 직접 재생한다(nativeLive). 웹뷰로 틀면 소리가 늦게 나는 컴퓨터가 있어서다.
  */
 export function usePlayer(streamUrl: string) {
   const live = useRef<HTMLAudioElement | null>(null);
@@ -35,6 +37,10 @@ export function usePlayer(streamUrl: string) {
   const [fade, setFade] = useState(1);
 
   const connect = useCallback(() => {
+    if (nativeLive) {
+      nativePlay(`${streamUrl}?_live=${Date.now()}`);
+      return;
+    }
     const a = live.current;
     if (!a) return;
     a.src = `${streamUrl}?_live=${Date.now()}`;
@@ -62,6 +68,10 @@ export function usePlayer(streamUrl: string) {
   }, [connect]);
 
   const disconnectLive = () => {
+    if (nativeLive) {
+      nativeStop();
+      return;
+    }
     const a = live.current;
     if (!a) return;
     a.pause();
@@ -99,6 +109,11 @@ export function usePlayer(streamUrl: string) {
     a.addEventListener("waiting", onWaiting);
     a.addEventListener("error", onFail);
     a.addEventListener("ended", onFail);
+    const unNative = onNativeLive((state) => {
+      if (!wantLive.current) return;
+      if (state === "playing") onPlaying();
+      else onFail();
+    });
 
     r.addEventListener("playing", () => {
       setRecastPlaying(true);
@@ -118,6 +133,8 @@ export function usePlayer(streamUrl: string) {
 
     return () => {
       window.clearTimeout(retry.current.timer);
+      void unNative.then((f) => f());
+      if (nativeLive) nativeStop();
       [a, r].forEach((x) => {
         x.pause();
         x.removeAttribute("src");
@@ -127,6 +144,7 @@ export function usePlayer(streamUrl: string) {
   }, [scheduleReconnect]);
 
   useEffect(() => {
+    if (nativeLive) nativeVolume(muted ? 0 : Math.max(0, Math.min(1, volume * fade)));
     [live.current, recast.current].forEach((x) => {
       if (x) {
         x.volume = Math.max(0, Math.min(1, volume * fade));

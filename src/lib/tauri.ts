@@ -108,3 +108,25 @@ export async function setAutostart(on: boolean): Promise<boolean> {
   else await m.disable();
   return m.isEnabled();
 }
+
+// ── Windows 생방송: 앱(Rust)이 직접 받아 스피커로 낸다 (src-tauri/src/native_audio.rs) ──
+
+/** Windows에서는 생방송을 웹뷰가 아니라 앱이 직접 재생한다 */
+export const nativeLive = isTauri && !isMac;
+
+export function nativePlay(url: string) {
+  void invoke("native_play", { url }).catch(() => {});
+}
+
+export function nativeStop() {
+  void invoke("native_stop").catch(() => {});
+}
+
+export function nativeVolume(volume: number) {
+  void invoke("native_volume", { volume }).catch(() => {});
+}
+
+export function onNativeLive(cb: (state: "playing" | "error" | "ended") => void): Promise<UnlistenFn> {
+  if (!nativeLive) return Promise.resolve(() => {});
+  return listen<"playing" | "error" | "ended">("native-live", (e) => cb(e.payload));
+}

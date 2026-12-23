@@ -1,3 +1,4 @@
+mod native_audio;
 mod now_playing;
 mod wow_api;
 mod youtube;
@@ -78,7 +79,10 @@ pub fn run() {
             youtube::youtube_live,
             set_window_mode,
             hide_to_tray,
-            quit_app
+            quit_app,
+            native_audio::native_play,
+            native_audio::native_stop,
+            native_audio::native_volume
         ])
         .setup(|app| {
             let toggle = MenuItem::with_id(app, "toggle", "재생 / 정지", true, None::<&str>)?;
@@ -112,6 +116,8 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
+            // Windows: 생방송은 앱이 직접 재생한다
+            native_audio::setup(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {
