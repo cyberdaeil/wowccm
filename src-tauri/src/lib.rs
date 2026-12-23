@@ -1,5 +1,3 @@
-mod media;
-mod stream_proxy;
 mod now_playing;
 mod wow_api;
 mod youtube;
@@ -80,9 +78,7 @@ pub fn run() {
             youtube::youtube_live,
             set_window_mode,
             hide_to_tray,
-            quit_app,
-            media::media_update,
-            stream_proxy::live_proxy_url
+            quit_app
         ])
         .setup(|app| {
             let toggle = MenuItem::with_id(app, "toggle", "재생 / 정지", true, None::<&str>)?;
@@ -116,10 +112,6 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
-            media::setup(app.handle());
-            // Windows: 방송을 앱 안에서 받아 웹뷰에 넘긴다 (웹뷰가 직접 붙으면 한참 걸리는 문제)
-            #[cfg(windows)]
-            stream_proxy::start();
             Ok(())
         })
         .on_window_event(|window, event| {

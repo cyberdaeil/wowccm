@@ -55,7 +55,7 @@
   - **취침 예약**: 30·60·90분 뒤 마지막 30초 동안 소리를 줄이며 방송을 끈다. 켜져 있으면 헤더에 🌙 남은 시간이 보인다.
   - **컴퓨터를 켜면 와플 자동 실행** (Windows 시작 프로그램, Mac 로그인 항목)
 - **Windows 볼륨 팝업·Mac 제어 센터**에 지금 곡과 진행자 사진이 나오고, 미디어 키로 재생/정지할 수 있다.
-  - Windows는 앱이 시스템 미디어 컨트롤(SMTC)을 직접 쓴다 (`src-tauri/src/media.rs`). 둘이 겹치지 않도록 WebView2 자체 미디어 키 처리는 `tauri.conf.json`의 `additionalBrowserArgs`로 끈다. 이 값을 고칠 때는 Tauri 기본값과 `--autoplay-policy=no-user-gesture-required`(켜자마자 재생)를 꼭 남긴다.
+  - 웹뷰 기본 기능(`navigator.mediaSession`)으로 처리한다. Windows 웹뷰(WebView2)의 실행 옵션은 건드리지 않는다.
 - **트레이 상주.** 닫기(✕)를 눌러도 트레이/메뉴바에서 계속 재생됩니다.
 - 스페이스바로 재생/정지
 - 볼륨은 다음에 켤 때도 기억합니다. 프로그램을 두 번 실행하면 기존 창을 보여줍니다.

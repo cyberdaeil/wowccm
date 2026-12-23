@@ -1,8 +1,7 @@
-import { useEffect, useRef } from "react";
-import { mediaUpdate, onMediaControl } from "./tauri";
+import { useEffect } from "react";
 
 /**
- * 키보드 미디어 키, OS 미디어 위젯(Windows 볼륨 팝업, macOS 제어 센터) 연동.
+ * 키보드 미디어 키, OS 미디어 위젯(Windows 볼륨 팝업, macOS 제어 센터) 연동. 웹뷰 기본 기능(mediaSession)을 쓴다.
  * 제목에는 지금 나오는 곡, 그 아래에는 프로그램명을 보여 준다.
  */
 export function useMediaSession(
@@ -13,10 +12,6 @@ export function useMediaSession(
   play: () => void,
   stop: () => void,
 ) {
-  useEffect(() => {
-    mediaUpdate({ title, artist, cover: artwork, playing });
-  }, [title, artist, artwork, playing]);
-
   useEffect(() => {
     if (!("mediaSession" in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
@@ -36,17 +31,4 @@ export function useMediaSession(
     ms.setActionHandler("pause", () => stop());
     ms.setActionHandler("stop", () => stop());
   }, [playing, play, stop]);
-
-  // Windows: 앱이 받은 미디어 키를 재생/정지로
-  const latest = useRef({ playing, play, stop });
-  latest.current = { playing, play, stop };
-  useEffect(() => {
-    const un = onMediaControl((action) => {
-      const { playing: on, play: p, stop: s } = latest.current;
-      if (action === "play" && !on) p();
-      else if ((action === "pause" || action === "stop") && on) s();
-      else if (action === "toggle") (on ? s : p)();
-    });
-    return () => void un.then((f) => f());
-  }, []);
 }

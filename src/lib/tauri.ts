@@ -108,33 +108,3 @@ export async function setAutostart(on: boolean): Promise<boolean> {
   else await m.disable();
   return m.isEnabled();
 }
-
-// ── Windows 볼륨 팝업·Mac 제어 센터에 곡 정보 표시 ──────────────
-
-export interface MediaInfo {
-  title: string;
-  artist: string;
-  cover: string | null;
-  playing: boolean;
-}
-
-/** Windows는 앱(Rust)이 직접 표시한다. Mac은 화면 쪽 navigator.mediaSession이 맡는다. */
-export function mediaUpdate(info: MediaInfo) {
-  if (isTauri) void invoke("media_update", { ...info }).catch(() => {});
-}
-
-/** 키보드 미디어 키·볼륨 팝업의 재생/정지 버튼 */
-export function onMediaControl(cb: (action: "play" | "pause" | "toggle" | "stop") => void): Promise<UnlistenFn> {
-  if (!isTauri) return Promise.resolve(() => {});
-  return listen<"play" | "pause" | "toggle" | "stop">("media-control", (e) => cb(e.payload));
-}
-
-/** Windows: 앱 안에서 방송을 받아 넘겨 주는 주소 (http://127.0.0.1:포트/live). 없으면 null */
-export async function liveProxyUrl(): Promise<string | null> {
-  if (!isTauri || isMac) return null;
-  try {
-    return await invoke<string | null>("live_proxy_url");
-  } catch {
-    return null;
-  }
-}
