@@ -27,6 +27,11 @@
   --placeholder-text: #d5d5da;
   --event: #7c4dff;
   --story: #1f9d6b;
+  --req-date: #77727a; /* 사연: 홈페이지 와플게시판 새 디자인과 같은 색 */
+  --req-notice: #ef5a24;
+  --req-notice-bg: #f8f2ee;
+  --req-reply-bg: #fff5f0;
+  --req-reply-name: #c9410f;
   --react-line: #e6e1de; /* 공감: 홈페이지 renew/css/react.css 와 같은 색 */
   --react-on: #ef5a24;
   --react-on-bg: #fff1ea;
@@ -72,6 +77,11 @@
   --placeholder-text: #44444c;
   --event: #9b7bff;
   --story: #34b884;
+  --req-date: #8f8a93;
+  --req-notice: #ef5a24;
+  --req-notice-bg: #2a2320;
+  --req-reply-bg: #2c211c;
+  --req-reply-name: #ff9a70;
   --react-line: #3a3a42;
   --react-on: #f26b36;
   --react-on-bg: #3a241b;
@@ -330,12 +340,17 @@ input { font: inherit; color: inherit; }
 .write__send:hover:not(:disabled) { background: var(--accent-deep); }
 .write__notice { margin: -6px 0 10px; font-size: 11px; color: var(--accent); }
 
-.req {
-  display: grid; grid-template-columns: 58px 1fr 38px; gap: 8px; align-items: start;
-  padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.45;
+/* 사연 한 줄: 윗줄 이름·날짜, 아랫줄 글 (홈페이지 와플게시판 새 디자인) */
+.req { padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.45; }
+.req__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.req__name { min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.req--notice { margin: 8px 0; padding: 11px 12px; border-bottom: 0; border-radius: 10px; background: var(--req-notice-bg); }
+.req__badge {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 5px;
+  background: var(--req-notice); color: #fff; font-size: 11px; font-weight: 700;
 }
-.req__name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.req__body { min-width: 0; }
+.req__reply { margin: 8px 0 0 12px; padding: 9px 11px; border-radius: 10px; background: var(--req-reply-bg); }
+.req__reply-name { font-weight: 700; color: var(--req-reply-name); }
 /* 이전 글 더 보기 */
 .req-more {
   display: block; width: 100%; margin: 12px 0 14px; height: 34px; border: 1px solid var(--line-soft);
@@ -345,7 +360,7 @@ input { font: inherit; color: inherit; }
 .req-more:disabled { color: var(--muted); cursor: default; }
 .req-end { margin: 0; padding: 14px 0 16px; text-align: center; font-size: 11px; color: var(--faint); }
 .req__content { color: var(--text-strong); white-space: pre-line; word-break: break-word; user-select: text; -webkit-user-select: text; }
-.req__date { display: flex; flex-direction: column; align-items: flex-end; font-size: 10px; color: var(--faint); line-height: 1.35; padding-top: 1px; }
+.req__date { flex-shrink: 0; font-size: 11px; color: var(--req-date); font-variant-numeric: tabular-nums; }
 
 /* 사연 공감 (이모지). 모양은 홈페이지 와플게시판(renew/css/react.css)을 따른다 */
 .react { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 28px; margin-top: 5px; }

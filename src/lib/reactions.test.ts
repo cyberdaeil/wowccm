@@ -61,3 +61,34 @@ describe("이전 글 합치기", () => {
     expect(mergeRequests([p(11), p(10)], [p(9), p(8), p(10)]).map((x) => x.id)).toEqual([11, 10, 9, 8]);
   });
 });
+
+describe("답글과 공지", () => {
+  const body = JSON.stringify({
+    ok: true,
+    notices: [{ id: 3, name: "관리자", content: "공지 글", day: "10-13", clock: "09:00", replies: [] }],
+    items: [
+      { id: 29, name: "샬롬", content: "<b>태그</b> 그대로", day: "12-24", clock: "22:30", replies: [{ id: 101, content: "감사합니다", day: "12-25", clock: "22:48" }, { id: "x", content: "버림" }] },
+      { id: 3, name: "관리자", content: "공지 글", day: "10-13", clock: "09:00" },
+    ],
+    more: true,
+  });
+  it("공지는 맨 위에, 일반 목록에서 겹치는 공지는 숨긴다. 답글을 읽는다", () => {
+    const list = parsePlayerRequests(body)!;
+    expect(list.map((p) => [p.id, !!p.notice])).toEqual([[3, true], [29, false]]);
+    expect(list[1].replies).toEqual([{ id: 101, content: "감사합니다", day: "12-25", clock: "22:48" }]);
+    expect(list[1].content).toBe("<b>태그</b> 그대로"); // 글자 그대로 (화면에서 태그로 실행되지 않음)
+  });
+  it("예전 서버 파일(공지·답글 없음)도 그대로 읽는다", () => {
+    const list = parsePlayerRequests('{"ok":true,"items":[{"id":5,"name":"a","content":"b","day":"","clock":""}]}')!;
+    expect(list).toEqual([{ id: 5, name: "a", content: "b", day: "", clock: "" }]);
+  });
+  it("이전 글을 합쳐도 공지는 맨 위, 같은 글은 최신 목록 것(새 답글)을 쓴다", async () => {
+    const { mergeRequests } = await import("./api");
+    const n = { id: 3, name: "", content: "", day: "", clock: "", notice: true };
+    const fresh = { id: 29, name: "", content: "", day: "", clock: "", replies: [{ id: 101, content: "새 답글", day: "", clock: "" }] };
+    const old = [{ id: 29, name: "", content: "", day: "", clock: "" }, { id: 3, name: "", content: "", day: "", clock: "" }, { id: 2, name: "", content: "", day: "", clock: "" }];
+    const m = mergeRequests([n, fresh], old);
+    expect(m.map((p) => p.id)).toEqual([3, 29, 2]);
+    expect(m[1].replies?.[0].content).toBe("새 답글");
+  });
+});

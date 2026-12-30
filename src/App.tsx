@@ -69,12 +69,15 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "schedule", label: "방송시간표" },
 ];
 
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 export default function App() {
   const player = usePlayer(STATION.streamUrl);
   const program = usePolling(getProgram, REFRESH.program);
   const dj = usePolling(getDjImage, REFRESH.program);
   const song = usePolling(getSong, REFRESH.song);
-  const requests = usePolling(getRequests, REFRESH.requests);
+  // 10초마다 확인하되 바뀐 때만(새 글·새 답글) 새로 그린다
+  const requests = usePolling(getRequests, REFRESH.requests, sameJson);
   const page = usePolling(getMiniPage, REFRESH.miniPage);
   const notices = usePolling(getNotices, REFRESH.notices);
   const youtube = usePolling(getYoutubeLive, REFRESH.youtube);

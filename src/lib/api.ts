@@ -14,6 +14,17 @@ export interface RequestPost {
   content: string;
   day: string;
   clock: string;
+  /** 와우씨씨엠 답글 (v2.4.0 서버 파일부터) */
+  replies?: RequestReply[];
+  /** 게시판 공지 (맨 위에 따로 보인다) */
+  notice?: boolean;
+}
+
+export interface RequestReply {
+  id: number;
+  content: string;
+  day: string;
+  clock: string;
 }
 
 export interface RecastItem {
@@ -107,21 +118,48 @@ export function parseRequests(html: string): RequestPost[] {
 }
 
 /** 앱 전용 목록(player_requests.php, JSON)을 해석한다. 형식이 맞지 않으면 null */
+const postId = (v: unknown) => (Number.isSafeInteger(v) && (v as number) > 0 ? (v as number) : undefined);
+const lines = (v: unknown) =>
+  String(v ?? "")
+    .split("\n")
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+
+function parseItem(it: Record<string, unknown>, notice = false): RequestPost {
+  const replies = Array.isArray(it.replies)
+    ? (it.replies as Record<string, unknown>[]).flatMap((r) => {
+        const id = postId(r?.id);
+        const content = lines(r?.content);
+        return id && content ? [{ id, content, day: clean(String(r.day ?? "")), clock: clean(String(r.clock ?? "")) }] : [];
+      })
+    : [];
+  return {
+    id: postId(it.id),
+    name: clean(String(it.name ?? "")),
+    content: lines(it.content),
+    day: clean(String(it.day ?? "")),
+    clock: clean(String(it.clock ?? "")),
+    ...(replies.length ? { replies } : {}),
+    ...(notice ? { notice } : {}),
+  };
+}
+
+/**
+ * 앱 전용 목록(player_requests.php, JSON)을 해석한다. 형식이 맞지 않으면 null.
+ * 공지(notices)가 있으면 맨 앞에 두고, 일반 목록(items)에서 겹치는 글은 뺀다
+ * (서버는 예전 와플을 위해 items 에 공지를 그대로 둔다).
+ */
 export function parsePlayerRequests(json: string): RequestPost[] | null {
   try {
     const d = JSON.parse(json);
     if (!d?.ok || !Array.isArray(d.items)) return null;
-    return d.items.map((it: Record<string, unknown>) => ({
-      id: Number.isSafeInteger(it.id) && (it.id as number) > 0 ? (it.id as number) : undefined,
-      name: clean(String(it.name ?? "")),
-      content: String(it.content ?? "")
-        .split("\n")
-        .map((l) => l.replace(/\s+/g, " ").trim())
-        .filter(Boolean)
-        .join("\n"),
-      day: clean(String(it.day ?? "")),
-      clock: clean(String(it.clock ?? "")),
-    }));
+    const notices: RequestPost[] = Array.isArray(d.notices)
+      ? (d.notices as Record<string, unknown>[]).map((it) => parseItem(it, true)).filter((p) => p.id).slice(0, 2)
+      : [];
+    const noticeIds = new Set(notices.map((p) => p.id));
+    const items = (d.items as Record<string, unknown>[]).map((it) => parseItem(it)).filter((p) => !p.id || !noticeIds.has(p.id));
+    return [...notices, ...items];
   } catch {
     return null;
   }
@@ -153,18 +191,22 @@ export async function getOlderRequests(before: number): Promise<{ posts: Request
   return { posts: posts.filter((p) => p.id !== undefined && p.id < before), more };
 }
 
-/** 최신 목록과 지금까지 불러온 이전 글을 합친다: 글 번호로 중복을 없애고 새 글부터 */
+/**
+ * 최신 목록과 지금까지 불러온 이전 글을 합친다: 공지가 맨 위, 나머지는 글 번호로 중복을 없애고 새 글부터.
+ * 최신 목록의 글이 앞서므로 새로 달린 답글이 반영된다.
+ */
 export function mergeRequests(latest: RequestPost[], older: RequestPost[]): RequestPost[] {
   if (older.length === 0) return latest;
-  const seen = new Set<number>();
+  const notices = latest.filter((p) => p.notice);
+  const seen = new Set<number>(notices.flatMap((p) => (p.id ? [p.id] : [])));
   const out: RequestPost[] = [];
   for (const p of [...latest, ...older]) {
-    if (p.id === undefined) continue;
+    if (p.id === undefined || p.notice) continue;
     if (seen.has(p.id)) continue;
     seen.add(p.id);
     out.push(p);
   }
-  return out.sort((a, b) => (b.id ?? 0) - (a.id ?? 0));
+  return [...notices, ...out.sort((a, b) => (b.id ?? 0) - (a.id ?? 0))];
 }
 
 export async function postRequest(name: string, content: string): Promise<{ ok: boolean; message: string }> {
