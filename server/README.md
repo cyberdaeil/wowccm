@@ -155,3 +155,24 @@
    <?php @include $_SERVER['DOCUMENT_ROOT'] . '/wowcast/old_player_notice.php'; ?>
    ```
 4. 배너를 끄고 싶으면 `old_player_notice.php` 안의 `$WOWCCM_SHOW_NEW_PLAYER_NOTICE`를 `false`로 바꾸면 됩니다. 원래 제목 줄로 돌아갑니다.
+
+## wapl_react.php · wapl_react.js: 와플게시판 이모지 공감
+
+글 밑에 🙏 ❤️ 👍 😂 😢 를 붙입니다. 로그인 없이 누르고, 다시 누르면 취소됩니다. 원글에만 붙고 댓글에는 붙지 않습니다.
+
+1. `wapl_react.php`와 `wapl_react.js`를 `wowcast/` 폴더에 올립니다. DB 표(`g5_wapl_reaction`)는 처음 열 때 스스로 만들어집니다. 기존 게시글은 바꾸지 않습니다.
+2. 서버의 `skin/board/ai_memo 4/list.skin.php`를 **백업**한 뒤 두 곳을 고칩니다.
+   - `<tr class="wow_memo_row`로 시작하는 부분을 찾아, `<tr` 바로 뒤에 글 번호를 넣습니다.
+     ```php
+     <tr data-wr-id="<?php echo $list[$i]['wr_id'] ?>" class="wow_memo_row …
+     ```
+   - 파일 맨 아래에 한 줄을 더합니다.
+     ```html
+     <script src="/wowcast/wapl_react.js?v=1"></script>
+     ```
+3. 확인: https://wowccm.net/note/wapl.php 에서 글 밑에 `＋😊`가 보이면 정상입니다.
+
+- 안 보이면 `wowcast/wapl_react.php?cid=00000000000000000000000000000000&ids=1`을 열어 `{"ok":true,…}`가 나오는지 확인합니다.
+- 끄고 싶으면 2번의 `<script>` 줄만 지웁니다. 쌓인 공감은 DB에 남습니다.
+- JS를 바꿨다면 `?v=1`을 `?v=2`로 올립니다.
+- 이모지를 바꾸려면 `wapl_react.php`의 `WAPL_REACT_EMOJIS`와 `wapl_react.js`의 `EMOJIS`를 함께 고칩니다.
