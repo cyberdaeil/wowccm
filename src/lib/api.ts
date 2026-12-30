@@ -138,6 +138,35 @@ export async function getRequests(): Promise<RequestPost[]> {
   return parseRequests(await miniGet(API.requests, (b) => b.includes("request-item") || b.trim() === ""));
 }
 
+/** 이 글 번호보다 오래된 사연 7개. more = 더 오래된 글이 남았는지 (예전 서버 파일은 before를 모르므로 앱에서 중복으로 걸러 낸다) */
+export async function getOlderRequests(before: number): Promise<{ posts: RequestPost[]; more: boolean }> {
+  const body = await wowGet(`${API.playerRequests}&before=${Math.floor(before)}`);
+  const posts = parsePlayerRequests(body);
+  if (!posts) throw new Error("이전 글을 불러오지 못했습니다.");
+  let more = posts.length > 0;
+  try {
+    const d = JSON.parse(body);
+    if (typeof d.more === "boolean") more = d.more && posts.length > 0;
+  } catch {
+    /* 위에서 이미 해석됨 */
+  }
+  return { posts: posts.filter((p) => p.id !== undefined && p.id < before), more };
+}
+
+/** 최신 목록과 지금까지 불러온 이전 글을 합친다: 글 번호로 중복을 없애고 새 글부터 */
+export function mergeRequests(latest: RequestPost[], older: RequestPost[]): RequestPost[] {
+  if (older.length === 0) return latest;
+  const seen = new Set<number>();
+  const out: RequestPost[] = [];
+  for (const p of [...latest, ...older]) {
+    if (p.id === undefined) continue;
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    out.push(p);
+  }
+  return out.sort((a, b) => (b.id ?? 0) - (a.id ?? 0));
+}
+
 export async function postRequest(name: string, content: string): Promise<{ ok: boolean; message: string }> {
   try {
     // 플레이어 전용 파일에 먼저 보내고, 그 파일이 없을 때(오류·JSON 아님)만 시험용 페이지로 보낸다.

@@ -336,6 +336,14 @@ input { font: inherit; color: inherit; }
 }
 .req__name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .req__body { min-width: 0; }
+/* 이전 글 더 보기 */
+.req-more {
+  display: block; width: 100%; margin: 12px 0 14px; height: 34px; border: 1px solid var(--line-soft);
+  border-radius: 17px; color: var(--text-2); font-size: 12px; font-weight: 600;
+}
+.req-more:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.req-more:disabled { color: var(--muted); cursor: default; }
+.req-end { margin: 0; padding: 14px 0 16px; text-align: center; font-size: 11px; color: var(--faint); }
 .req__content { color: var(--text-strong); white-space: pre-line; word-break: break-word; user-select: text; -webkit-user-select: text; }
 .req__date { display: flex; flex-direction: column; align-items: flex-end; font-size: 10px; color: var(--faint); line-height: 1.35; padding-top: 1px; }
 

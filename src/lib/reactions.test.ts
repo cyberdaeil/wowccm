@@ -51,3 +51,13 @@ describe("사연 목록의 글 번호", () => {
     expect(list?.map((p) => p.id)).toEqual([75942, undefined, undefined]);
   });
 });
+
+describe("이전 글 합치기", () => {
+  const p = (id: number) => ({ id, name: `n${id}`, content: "c", day: "", clock: "" });
+  it("중복 없이 새 글부터, 최신 목록에서 밀려난 글도 남는다", async () => {
+    const { mergeRequests } = await import("./api");
+    expect(mergeRequests([p(10), p(9)], []).map((x) => x.id)).toEqual([10, 9]);
+    // 새 글 11이 올라와 9가 최신 목록에서 밀려나도, 쌓아 둔 9는 그대로 보인다
+    expect(mergeRequests([p(11), p(10)], [p(9), p(8), p(10)]).map((x) => x.id)).toEqual([11, 10, 9, 8]);
+  });
+});
