@@ -6,11 +6,11 @@
   --accent-soft: #fff0ea;
   --accent-track: #f6b49b;
   --bg: #ffffff;
-  --gap: #f3f3f5;
+  --gap: var(--hover);
   --line: #ededf0;
   --text: #202024;
   --text-2: #555559;
-  --muted: #9a9aa1;
+  --muted: var(--muted);
   --field: #f8f8f9;
   --surface: #ffffff;
   --on-accent: #ffffff;
