@@ -4,7 +4,9 @@
  *
  * 올릴 위치: https://wowccm.net/wowcast/player_requests.php
  * 사용 예:   player_requests.php?limit=7
- * 응답 예:   {"ok":true,"items":[{"name":"원혜영","content":"…","day":"09-29","clock":"15:59"}, …]}
+ * 응답 예:   {"ok":true,"items":[{"id":75942,"name":"원혜영","content":"…","day":"09-29","clock":"15:59"}, …]}
+ *            id 는 글 번호(wr_id). 와플의 공감(이모지)을 renew/react.php 와 연결할 때 쓴다. (v2.2.0부터)
+ *            예전 와플은 id 를 쓰지 않으므로 그대로 동작한다.
  *
  * - 기존 wow_mini_test_v2.php 는 건드리지 않고, 앱이 쓸 목록만 따로 만든다.
  * - 그누보드 설정(common.php)을 불러와 사연 게시판에서 최근 글을 읽는다.
@@ -30,6 +32,7 @@ function wowccm_format_requests(array $rows): array
         $content = trim(preg_replace("/[ \t]+/", ' ', $content));
         $dt = strtotime((string)($r['wr_datetime'] ?? '')) ?: 0;
         $items[] = [
+            'id' => (int)($r['wr_id'] ?? 0),
             'name' => trim(html_entity_decode(strip_tags((string)($r['wr_name'] ?? '')), ENT_QUOTES, 'UTF-8')),
             'content' => $content,
             'day' => $dt ? date('m-d', $dt) : '',
@@ -66,7 +69,7 @@ $table = $prefix . WOWCCM_REQUEST_BOARD;
 
 $rows = [];
 $result = sql_query(
-    "select wr_name, wr_content, wr_datetime, wr_option
+    "select wr_id, wr_name, wr_content, wr_datetime, wr_option
        from `{$table}`
       where wr_is_comment = 0
       order by wr_id desc

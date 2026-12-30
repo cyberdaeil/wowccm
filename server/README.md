@@ -155,3 +155,9 @@
    <?php @include $_SERVER['DOCUMENT_ROOT'] . '/wowcast/old_player_notice.php'; ?>
    ```
 4. 배너를 끄고 싶으면 `old_player_notice.php` 안의 `$WOWCCM_SHOW_NEW_PLAYER_NOTICE`를 `false`로 바꾸면 됩니다. 원래 제목 줄로 돌아갑니다.
+
+## 사연 공감 (이모지) · v2.2.0부터
+- `player_requests.php` 응답의 각 글에 `id`(글 번호)가 붙습니다. 예전 와플은 이 값을 쓰지 않으므로 그대로 동작합니다.
+- 와플은 홈페이지 와플게시판과 같은 저장 서버(`/renew/react.php`)를 써서 숫자가 합쳐집니다. react.php는 고치지 않습니다.
+- 같은 사람 구분: 와플이 처음 한 번 만든 `wapl_react` 값(앱 데이터 폴더의 `wapl_react.txt`)을 쿠키로 보냅니다.
+

@@ -8,6 +8,8 @@ export interface ProgramInfo {
 }
 
 export interface RequestPost {
+  /** 글 번호(wr_id). 공감(이모지)을 연결할 때 쓴다. 예비 목록(미니 페이지)에는 없다 */
+  id?: number;
   name: string;
   content: string;
   day: string;
@@ -110,6 +112,7 @@ export function parsePlayerRequests(json: string): RequestPost[] | null {
     const d = JSON.parse(json);
     if (!d?.ok || !Array.isArray(d.items)) return null;
     return d.items.map((it: Record<string, unknown>) => ({
+      id: Number.isSafeInteger(it.id) && (it.id as number) > 0 ? (it.id as number) : undefined,
       name: clean(String(it.name ?? "")),
       content: String(it.content ?? "")
         .split("\n")

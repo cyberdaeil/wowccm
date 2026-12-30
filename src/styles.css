@@ -6,11 +6,11 @@
   --accent-soft: #fff0ea;
   --accent-track: #f6b49b;
   --bg: #ffffff;
-  --gap: var(--hover);
+  --gap: #f3f3f5;
   --line: #ededf0;
   --text: #202024;
   --text-2: #555559;
-  --muted: var(--muted);
+  --muted: #9a9aa1;
   --field: #f8f8f9;
   --surface: #ffffff;
   --on-accent: #ffffff;
@@ -27,6 +27,12 @@
   --placeholder-text: #d5d5da;
   --event: #7c4dff;
   --story: #1f9d6b;
+  --react-line: #e6e1de; /* 공감: 홈페이지 renew/css/react.css 와 같은 색 */
+  --react-on: #ef5a24;
+  --react-on-bg: #fff1ea;
+  --react-on-text: #c9410f;
+  --react-add: #a39da2;
+  --react-add-hover: #f4ebe6;
   --error-bg: #fff4f4;
   --error-line: #f3cccc;
   --scroll: #e2e2e6;
@@ -66,6 +72,12 @@
   --placeholder-text: #44444c;
   --event: #9b7bff;
   --story: #34b884;
+  --react-line: #3a3a42;
+  --react-on: #f26b36;
+  --react-on-bg: #3a241b;
+  --react-on-text: #ff9a70;
+  --react-add: #8d8d94;
+  --react-add-hover: #33251f;
   --error-bg: #3a1f22;
   --error-line: #5a2c31;
   --scroll: #3a3a42;
@@ -323,8 +335,41 @@ input { font: inherit; color: inherit; }
   padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.45;
 }
 .req__name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.req__body { min-width: 0; }
 .req__content { color: var(--text-strong); white-space: pre-line; word-break: break-word; user-select: text; -webkit-user-select: text; }
 .req__date { display: flex; flex-direction: column; align-items: flex-end; font-size: 10px; color: var(--faint); line-height: 1.35; padding-top: 1px; }
+
+/* 사연 공감 (이모지). 모양은 홈페이지 와플게시판(renew/css/react.css)을 따른다 */
+.react { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 28px; margin-top: 5px; }
+.react__emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+.react__chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px;
+  border: 1px solid var(--react-line); border-radius: 13px; background: var(--surface);
+  color: var(--text-2); font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.react__chip .react__emo { font-size: 13px; }
+.react__chip:hover { border-color: var(--react-on); }
+.react__chip.is-on { border-color: var(--react-on); background: var(--react-on-bg); color: var(--react-on-text); }
+.react__add {
+  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 28px;
+  border-radius: 14px; color: var(--react-add);
+}
+.react__add:first-child { margin-left: -7px; }
+.react__add:hover, .react__add.is-open { background: var(--react-add-hover); color: var(--react-on); }
+.react__chip:focus-visible, .react__add:focus-visible, .react-picker button:focus-visible { outline: 2px solid var(--react-on); outline-offset: 1px; }
+.react-picker {
+  position: fixed; z-index: 1000; display: flex; box-sizing: border-box; max-width: calc(100vw - 12px);
+  padding: 5px; border: 1px solid var(--react-line); border-radius: 16px; background: var(--surface);
+  box-shadow: 0 6px 20px rgba(50, 35, 28, 0.18);
+}
+.react-picker button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 50px; min-width: 0; height: 52px; border-radius: 12px; transition: background 0.12s;
+}
+.react-picker button:hover { background: var(--hover); }
+.react-picker button.is-on { background: var(--react-on-bg); }
+.react-picker .react__emo { font-size: 23px; }
+.react-picker small { color: var(--text-3); font-size: 10.5px; line-height: 1; white-space: nowrap; }
 
 /* 다시듣기 */
 .recast {

@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { RequestPost } from "../lib/api";
 import { postRequest } from "../lib/api";
+import { useReactions } from "../lib/reactions";
+import { ReactionBar } from "./ReactionBar";
 
 const NAME_KEY = "wowccm.name";
 const savedName = () => {
@@ -22,6 +24,10 @@ export function RequestPanel({ posts, error, onPosted }: Props) {
   const [content, setContent] = useState("");
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState("");
+
+  // 공감(이모지): 글 번호가 있는 글만. 예비 목록(번호 없음)으로 보일 때는 공감 줄을 숨긴다
+  const ids = useMemo(() => (posts ?? []).flatMap((p) => (p.id ? [p.id] : [])), [posts]);
+  const reactions = useReactions(ids, useCallback((m: string) => setNotice(m), []));
 
   const submit = async () => {
     if (sending) return;
@@ -55,7 +61,12 @@ export function RequestPanel({ posts, error, onPosted }: Props) {
         {posts?.map((p, i) => (
           <div className="req" key={`${p.day}${p.clock}${p.name}${i}`}>
             <div className="req__name">{p.name}</div>
-            <div className="req__content">{p.content}</div>
+            <div className="req__body">
+              <div className="req__content">{p.content}</div>
+              {p.id && reactions.state[p.id] && (
+                <ReactionBar reaction={reactions.state[p.id]} onPick={(k) => reactions.pick(p.id!, k)} />
+              )}
+            </div>
             <div className="req__date">
               <span>{p.day}</span>
               <span>{p.clock}</span>

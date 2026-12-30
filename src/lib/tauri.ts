@@ -130,3 +130,17 @@ export function onNativeLive(cb: (state: "playing" | "error" | "ended") => void)
   if (!nativeLive) return Promise.resolve(() => {});
   return listen<"playing" | "error" | "ended">("native-live", (e) => cb(e.payload));
 }
+
+// ── 사연 공감(이모지): renew/react.php 를 앱(Rust)이 대신 부른다 (src-tauri/src/react.rs) ──
+
+/** 공감 숫자 읽기. 앱이 아니면(브라우저 미리보기) null */
+export async function reactGet(ids: number[]): Promise<string | null> {
+  if (!isTauri || ids.length === 0) return null;
+  return invoke<string>("react_get", { ids });
+}
+
+/** 공감 저장. e = 1~6, 0이면 취소 */
+export async function reactPost(id: number, e: number): Promise<string> {
+  if (!isTauri) throw new Error("앱에서만 공감할 수 있습니다.");
+  return invoke<string>("react_post", { id, e });
+}

@@ -1,5 +1,6 @@
 mod native_audio;
 mod now_playing;
+mod react;
 mod wow_api;
 mod youtube;
 
@@ -82,7 +83,9 @@ pub fn run() {
             quit_app,
             native_audio::native_play,
             native_audio::native_stop,
-            native_audio::native_volume
+            native_audio::native_volume,
+            react::react_get,
+            react::react_post
         ])
         .setup(|app| {
             let toggle = MenuItem::with_id(app, "toggle", "재생 / 정지", true, None::<&str>)?;
