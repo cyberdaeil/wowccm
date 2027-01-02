@@ -98,12 +98,20 @@ jobs:
             fi
           fi
 
+          # 앱 다운로드 페이지(renew/app.php)의 플레이어 화면 이미지
+          IMG_CMD=""
+          for f in server/renew_img_app/*; do
+            to="${P}renew/img/app/$(basename "$f")"
+            IMG_CMD="$IMG_CMD $(bak "$to") put $f -o $to;"
+          done
+
           # 올리기. youtube_live.lib.php를 가장 먼저 올린다 (나머지가 이 파일을 쓴다)
           ftp_run "put server/youtube_live.lib.php -o ${P}wowcast/youtube_live.lib.php;
             $(bak ${P}wowcast/youtube_live.php) put server/youtube_live.php -o ${P}wowcast/youtube_live.php;
             $(bak ${P}renew/player/video-live.php) put server/renew_player/video-live.php -o ${P}renew/player/video-live.php;
             $(bak ${P}renew/player/video-live.js) put server/renew_player/video-live.js -o ${P}renew/player/video-live.js;
-            $INDEX_CMD"
+            $INDEX_CMD
+            $IMG_CMD"
           echo "올리기 완료 (백업 꼬리표: bak-$TS)"
 
       - name: 확인
