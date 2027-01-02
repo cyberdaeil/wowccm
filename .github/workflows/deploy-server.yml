@@ -17,6 +17,10 @@ on:
         description: "시험 실행 (접속·폴더 확인만 하고 올리지 않음)"
         type: boolean
         default: true
+      images_only:
+        description: "앱 다운로드 페이지 이미지만 올리기 (다른 파일은 그대로)"
+        type: boolean
+        default: false
 
 jobs:
   deploy:
@@ -35,6 +39,7 @@ jobs:
           FTP_ROOT: ${{ secrets.FTP_ROOT }}
           FTP_PROTOCOL: ${{ secrets.FTP_PROTOCOL }}
           DRY_RUN: ${{ inputs.dry_run }}
+          IMAGES_ONLY: ${{ inputs.images_only }}
         run: |
           set -euo pipefail
           if [ -z "${FTP_SERVER:-}" ] || [ -z "${FTP_USERNAME:-}" ] || [ -z "${FTP_PASSWORD:-}" ]; then
@@ -105,6 +110,12 @@ jobs:
             IMG_CMD="$IMG_CMD $(bak "$to") put $f -o $to;"
           done
 
+          if [ "$IMAGES_ONLY" = "true" ]; then
+            ftp_run "$IMG_CMD"
+            echo "이미지 올리기 완료 (백업 꼬리표: bak-$TS)"
+            exit 0
+          fi
+
           # 올리기. youtube_live.lib.php를 가장 먼저 올린다 (나머지가 이 파일을 쓴다)
           ftp_run "put server/youtube_live.lib.php -o ${P}wowcast/youtube_live.lib.php;
             $(bak ${P}wowcast/youtube_live.php) put server/youtube_live.php -o ${P}wowcast/youtube_live.php;
@@ -115,7 +126,7 @@ jobs:
           echo "올리기 완료 (백업 꼬리표: bak-$TS)"
 
       - name: 확인
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && !inputs.images_only }}
         run: |
           sleep 3
           echo "와플:  $(curl -sS https://wowccm.net/wowcast/youtube_live.php)"
